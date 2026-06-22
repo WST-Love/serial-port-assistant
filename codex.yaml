@@ -1,0 +1,107 @@
+# Codex CLI 工具配置
+# 将此文件放在项目根目录，Codex 会自动加载串口助手工具
+# 参考: https://github.com/openai/codex
+
+tools:
+  serial-list:
+    description: "列出所有可用串口设备"
+    command: 'python "{SKILL_DIR}/scripts/serial_cli.py" list'
+
+  serial-info:
+    description: "查看指定串口的详细信息（含连通性测试）"
+    command: 'python "{SKILL_DIR}/scripts/serial_cli.py" info {port}'
+    args:
+      - name: port
+        description: "串口名，如 COM3 或 /dev/ttyUSB0"
+        required: true
+
+  serial-txrx:
+    description: "向串口发送数据并等待回复 (最常用)"
+    command: 'python "{SKILL_DIR}/scripts/serial_cli.py" txrx {port} {data} -b {baudrate} --bytesize {bytesize} --stopbits {stopbits} --parity {parity} -w {wait}'
+    args:
+      - name: port
+        description: "串口名"
+        required: true
+      - name: data
+        description: "要发送的数据 (支持 \\n \\r \\t 转义)"
+        required: true
+      - name: baudrate
+        description: "波特率"
+        required: false
+        default: "115200"
+      - name: bytesize
+        description: "数据位 5/6/7/8"
+        required: false
+        default: "8"
+      - name: stopbits
+        description: "停止位 1/1.5/2"
+        required: false
+        default: "1"
+      - name: parity
+        description: "校验位 N/E/O/M/S"
+        required: false
+        default: "N"
+      - name: wait
+        description: "等待回复秒数"
+        required: false
+        default: "1"
+
+  serial-send:
+    description: "仅发送数据到串口"
+    command: 'python "{SKILL_DIR}/scripts/serial_cli.py" send {port} {data} -b {baudrate} --hex={hex}'
+    args:
+      - name: port
+        required: true
+      - name: data
+        required: true
+      - name: baudrate
+        required: false
+        default: "115200"
+      - name: hex
+        description: "数据为 HEX 格式 (true/false)"
+        required: false
+        default: "false"
+
+  serial-read:
+    description: "从串口读取数据"
+    command: 'python "{SKILL_DIR}/scripts/serial_cli.py" read {port} -b {baudrate} --timeout {timeout}'
+    args:
+      - name: port
+        required: true
+      - name: baudrate
+        required: false
+        default: "115200"
+      - name: timeout
+        description: "读取超时秒数"
+        required: false
+        default: "2"
+
+  serial-monitor:
+    description: "持续监听串口数据"
+    command: 'python "{SKILL_DIR}/scripts/serial_cli.py" monitor {port} -b {baudrate} --timeout {timeout}'
+    args:
+      - name: port
+        required: true
+      - name: baudrate
+        required: false
+        default: "115200"
+      - name: timeout
+        description: "监听时长秒数"
+        required: false
+        default: "30"
+
+  serial-interact:
+    description: "交互式串口终端 — 实时双向通信 (阻塞式，适合人类使用)"
+    command: 'python "{SKILL_DIR}/scripts/serial_cli.py" interact {port} -b {baudrate} --hex={hex}'
+    args:
+      - name: port
+        description: "串口名"
+        required: true
+      - name: baudrate
+        description: "波特率"
+        required: false
+        default: "115200"
+      - name: hex
+        description: "HEX 模式 (true/false)"
+        required: false
+        default: "false"
